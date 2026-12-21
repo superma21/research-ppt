@@ -1,0 +1,9 @@
+# Python 3.10 or later. The brief compiler and basic PPTX check use only Python.
+Pillow>=10
+numpy>=1.24
+opencv-python>=4.8
+rapidocr-onnxruntime>=1.4,<2
+PyMuPDF>=1.23
+lxml>=4.9
+openpyxl>=3.1
+pywin32>=306; sys_platform == "win32"

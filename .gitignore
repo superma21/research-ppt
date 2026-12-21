@@ -1,0 +1,27 @@
+# Python and local configuration
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Keep source material and generated presentations outside version control
+*.pptx
+*.pptm
+*.ppt
+*.pdf
+*.xlsx
+*.docx
+*.review.json
+/work/
+/output/
+/requests/
+/prompts-*/
+/plans.json
+/pages.json
+/style.md
