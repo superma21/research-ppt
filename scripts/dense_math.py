@@ -26,3 +26,4 @@ def office_math(expr, pt):
     return ET.fromstring(f'''<a14:m xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main"
     xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"
     xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><m:oMathPara><m:oMath>{emit(expr)}</m:oMath></m:oMathPara></a14:m>'''.encode())
+

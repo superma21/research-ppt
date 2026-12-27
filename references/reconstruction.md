@@ -4,6 +4,8 @@ Use a private directory per page and draft revision. Keep the original draft, br
 
 ## RapidOCR and native PowerPoint
 
+Keep all raw measurements on disk. Start with `python <scripts>/inspect_fit.py <report>` for OCR plans, measurements, calibration rows or history. It shows counts and the first eight exceptions. Use `--offset 8` for subsequent exceptions, `--id NAME` for details or `--all --offset 0 --limit 12` for a slice including unflagged objects. Inspect all flags and the relevant actual images. Feed full data files directly to the builder and fitters. Summaries never filter the objects being fitted or replace review.
+
 For accessible image drafts, first run the local RapidOCR detector with the same protected slots used below. Use a new output directory for each invocation. Requires rapidocr_onnxruntime plus the image libraries above. Native calibration also requires Windows, pywin32 and Microsoft PowerPoint.
 
 ```text
@@ -13,6 +15,8 @@ python scripts/native_fit.py draft.png ocr --slot 70 180 760 580
 Copy ocr/plan.json to plan.json. Combine its text runs with the geometry scan below, avoiding duplicates. Check the exact copy and punctuation against the approved brief. Use reviewed object IDs as PowerPoint shape names. For isolated single-line, fixed-size, unrotated native text boxes set `"adjust":true`. Set `"fit_font":true` only for uniform runs that allow size changes and have wrapping disabled. Keep protected slots locked unless a same-sized standalone picture needs translation. Keep tables, formulas, charts and grouped objects under manual review. The plan is private working data.
 
 ## Measure before authoring
+
+For panels or containers, follow [panel reconstruction](panels.md) after reviewing the OCR and slot plan. Keep the ink measurements below for the content. Detect the container separately from its text and review the actual outline. The panel pass precedes the existing calibration and edit checks.
 
 1. Inspect the draft alongside the brief. Record the intended frames of original plots, logos, tables, formulas and replacement artwork as protected slots. Include internal labels, exclude external captions. Repeated `--slot` arguments use **left, top, right, bottom** in original pixels with exclusive right and bottom. Example for a 1280 × 720 draft:
 
@@ -56,7 +60,7 @@ For newly authored local PPTX files with eligible objects use this automatic loo
 python scripts/native_fit.py draft.png calibration --deck draft.pptx --plan plan.json --slide 1
 ```
 
-The script exports a PowerPoint PNG, re-detects text, compares visible geometry, applies bounded adjustments to a private copy, and repeats for up to three correction passes. It retains an improved version and verifies the accepted measurements after reopening. Inspect history.json and verified/rows.json, overlay.png, diff.png and render.png. Review unmatched lines, font consistency, overflow, and neighbors visually. Compare the final text with the brief. Use result.pptx as input to the next page so prior improvements accumulate. Run final structural checks on the last copy. If PowerPoint, matching objects or local files are unavailable, or a region is flagged, use the visual procedure below. Only report native verification for pages actually opened and checked.
+The script exports a PowerPoint PNG, re-detects text, compares visible geometry, applies bounded adjustments to a private copy, and repeats for up to three correction passes. It retains an improved version and verifies the accepted measurements after reopening. Inspect history.json and verified/rows.json, overlay.png, diff.png and render.png. Review unmatched lines, font consistency, overflow, and neighbors visually. Compare the final text with the brief. For isolated page modules, use slide 1 and local evidence copies. Keep result.pptx in the page directory, carry it into any remaining hybrid fit, and hand off the accepted, reopened single-page version for serial assembly. For a legacy shared deck only, use result.pptx as input to the next page so prior improvements accumulate. Run final structural and exhibit checks on the last copy. If PowerPoint, matching objects or local files are unavailable, or a region is flagged, use the visual procedure below. Only report native verification for pages actually opened and checked.
 
 1. Render the authored page. For a padded canvas, compare the occupied content area at the draft aspect ratio. Record actual slot frames from the layout in `actual_box` using draft pixel edges. Check that the real exhibit is visible and uncropped. For displaced objects use an optional `search` box around the rendered counterpart in draft coordinates. Keep nearby elements outside that box.
 2. Run `python scripts/slide_fit.py draft.png pass1 --regions plan.json --render rendered.png`. Inspect `overlay.png`, `diff.png` and `measurements.json` together. Review missing ink, split lines, duplicate labels, clipping and unexpected overlaps. Check actual native text and IDs against the brief. A clean diff cannot establish editability.

@@ -75,11 +75,12 @@ def review_issues(deck, review, count):
 
 def prompt_issues(root, count):
     """Compare the saved requests with the active plans and style."""
+    from preflight import read_reviews
     from visual_brief import compile_pages
 
     rows = json.loads((root / "plans.json").read_text("utf-8-sig"))
     style = (root / "style.md").read_text("utf-8-sig")
-    prompts = compile_pages(rows, style=style)
+    prompts = compile_pages(rows, style=style, reviews=read_reviews(rows, root / "preflight.json"))
     if len(prompts) != count:
         yield f"Expected {count} page plans, got {len(prompts)}"
     for key, expected in prompts.items():
@@ -98,8 +99,10 @@ def main():
     parser.add_argument("--table-slide", type=int, action="append", default=[])
     parser.add_argument("--review", type=Path, help="Check decisions from compare_pages.py --deck")
     parser.add_argument("--briefs", type=Path, help="New deck: directory with plans.json, style.md, requests/")
+    parser.add_argument("--report", type=Path, help="Save full counts/issues to a new JSON report, print a short summary")
     args = parser.parse_args()
     issues = []
+    counts = []
     with ZipFile(args.file) as archive:
         broken = archive.testzip()
         if broken:
@@ -118,7 +121,9 @@ def main():
                 issues.append(f"Requested exhibit slide {i} is out of range")
         for i, filename in enumerate(slides, 1):
             text, charts, tables, equations, full_slide = deck_counts(archive, filename, read, size)
-            print(f"P{i:02d} editable text={text} charts={charts} tables={tables} math={equations}")
+            counts.append(dict(slide=i, editable_text=text, charts=charts, tables=tables, math=equations))
+            if not args.report:
+                print(f"P{i:02d} editable text={text} charts={charts} tables={tables} math={equations}")
             if i in args.chart_slide and not charts:
                 issues.append(f"P{i:02d} missing native chart")
             if i in args.table_slide and not tables:
@@ -135,8 +140,13 @@ def main():
             issues.extend(review_issues(Path(args.file), args.review, len(slides)))
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
             issues.append(f"Cannot verify visual review: {exc}")
+    if args.report:
+        with args.report.open("x", encoding="utf-8") as f:
+            json.dump(dict(pages=counts, issues=issues, review_checked=bool(args.review),
+                           prompts_checked=bool(args.briefs)), f, ensure_ascii=False, indent=2)
+        print(f"{len(issues)} issues. Full report: {args.report}")
     if issues:
-        print("\n".join(issues), file=sys.stderr)
+        print("\n".join(issues[:5] if args.report else issues), file=sys.stderr)
         return 1
     if args.review:
         print(f"Structural checks and recorded visual decisions complete for {len(slides)} slides.")

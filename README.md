@@ -4,6 +4,13 @@
 
 这个 Skill 让助手先回到原文核对数据，再设计每一页。遇到复杂的模型图、公式或实验曲线时，先做最难的一页，把渲染结果与设计稿并排检查，再继续制作整套幻灯片。
 
+## 当前版本（P1 · 2026-12-23）
+
+- 先形成逐页内容稿与证据，再独立比较版式候选；正式生图前需核对实际提示词和科学性。
+- 增加空间、材质、光影与视觉层次指导，包括保持关键对象不失真的约束。
+- 新增断点恢复、逐页状态与选择性修订，避免部分改动导致整套重做。
+- 支持识别并原生重建矩形、圆角面板及复杂形状，保留可编辑性，并提供校准与验收流程。
+
 ## 用自己的论文试一次
 
 安装后，在存放论文的项目里打开 Codex，附上文件并输入一段像这样的要求。
@@ -23,7 +30,21 @@ git clone https://github.com/superma21/research-ppt.git "$HOME/.agents/skills/re
 cd "$HOME/.agents/skills/research-ppt"
 ```
 
-确认目录下直接包含 [SKILL.md](SKILL.md)。如果列表中还没有显示该技能，重启 Codex。已有同名技能时，请先确认保留哪份，避免重复安装。
+确认目录下直接包含 [SKILL.md](SKILL.md)。重新打开 Codex 会话，在任务中输入 `$research-ppt` 即可明确调用。已有同名技能时，请先确认保留哪份，避免重复安装。
+
+如果没有 Git，可在仓库页面选择 **Code → Download ZIP**，解压后将完整目录重命名为 `research-ppt` 并放入 `$HOME/.agents/skills/`；不要只复制 SKILL.md。
+
+### 更新已有安装
+
+如果之前通过 Git 克隆安装，先确认没有需要保留的本地改动，再执行：
+
+```sh
+git -C "$HOME/.agents/skills/research-ppt" pull --ff-only
+cd "$HOME/.agents/skills/research-ppt"
+python -m pip install -r requirements.txt
+```
+
+如果之前通过 ZIP 安装，请备份本地自定义内容，再以最新版完整目录替换旧版。
 
 使用 Python 3.10 或更高版本。完整安装辅助脚本的依赖时，请在 Codex 执行脚本所用的 Python 环境中运行以下命令。
 
@@ -40,13 +61,13 @@ python -m pip install -r requirements.txt
 
 ## 离线运行示例
 
-在仓库根目录运行以下命令。示例用[两组合成数据](references/dense-example.json)演示怎样把“第 5 轮相差 0.12”写成一页折线图的设计要求。
+在仓库根目录运行以下命令。新版[规划示例](references/planning-example.json)演示内容、证据、构图候选与材质／光影设计的预审流程。
 
 ```sh
-python scripts/visual_brief.py examples/plans.json output/requests --style examples/style.md --audit
+python scripts/visual_brief.py references/planning-example.json output/preview --preview
 ```
 
-打开 `output/requests/P01.txt` 查看标题、数据、坐标轴和标注位置。这个命令只生成文本，不调用模型。再次运行时换一个新的输出目录，保留上一次的结果。
+打开 `output/preview/storyboard.md`、`output/preview/p02.txt` 与 `output/preview/preflight.json` 查看候选构图、逐页提示和待审记录。该命令只生成预审文件，不调用模型；不得直接用未通过预审的提示生图。正式流程参见[规划与预审](references/planning.md)。再次运行时换一个新的输出目录，保留上一次的结果。
 
 手里已有 PPTX 时，也可以单独检查文件结构。以下命令假定报告共 12 页，第 5 页有原生图表，第 8 页有原生表格。按实际文件修改路径和页码。
 
@@ -58,8 +79,11 @@ python scripts/check_pptx.py talk.pptx --slides 12 --chart-slide 5 --table-slide
 
 ## 深入使用
 
+- [整体策划与预审](references/planning.md)、[空间与材质指导](references/spatial-direction.md)说明如何审查证据、构图、表现手法和正式生图提示。
+- [断点恢复](references/checkpoints.md)记录如何恢复项目与选择性推进。
+- [面板和原生形状](references/panels.md)介绍检测、重建与校验。
 - [逐页制作与验收](references/page-workflow.md)涵盖从页面计划到并排审阅的全过程。
-- [视觉设计](references/art-direction.md)说明如何组织每页的 11 个字段，可直接修改[单页示例](examples/plans.json)。
+- [视觉设计](references/art-direction.md)说明如何组织画面与读取证据，可修改[新版单页示例](references/planning-example.json)；[旧版示例](examples/plans.json)保留用于兼容旧项目。
 - [版面重建](references/reconstruction.md)和[分层处理](references/hybrid.md)介绍 OCR 测量、插图分离与 PowerPoint 校准。
 - [复杂图表与公式](references/dense.md)和[定量图核对](references/material-fit.md)记录如何对照来源检查数据、公式和连接关系。
 
@@ -67,4 +91,4 @@ python scripts/check_pptx.py talk.pptx --slides 12 --chart-slide 5 --table-slide
 
 ## 许可证
 
-本项目采用 [MIT 许可证](LICENSE)。引用的论文、外部案例、字体和第三方工具各自保留原有许可。
+本项目采用 [MIT 许可证](LICENSE)。引用的论文、外部案例、字体和第三方工具各自保留原有许可。适配的第三方几何代码及其原许可详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

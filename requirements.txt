@@ -1,6 +1,7 @@
 # Python 3.10 or later. The brief compiler and basic PPTX check use only Python.
 Pillow>=10
 numpy>=1.24
+scipy>=1.10
 opencv-python>=4.8
 rapidocr-onnxruntime>=1.4,<2
 PyMuPDF>=1.23

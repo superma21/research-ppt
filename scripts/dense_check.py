@@ -156,3 +156,4 @@ def audit(file,d):
 if __name__=="__main__":
     audit(sys.argv[1],json.loads(Path(sys.argv[2]).read_text("utf-8-sig")))
     print("Reviewed object checks passed")
+

@@ -50,3 +50,4 @@ if __name__ == '__main__':
     with a.out.open('x',encoding='utf8') as f:
         json.dump(data,f,indent=2,ensure_ascii=False)
     print(len(data['strokes']), 'strokes,',len(data['tokens']),'runs. Review clips and fills separately.')
+

@@ -40,6 +40,7 @@ def report(manifest, out, deck=None):
                     relative = str(f.resolve())
                 record[name] = {"path": relative, "sha256": hashlib.sha256(raw).hexdigest()}
             data=base64.b64encode(raw).decode()
+            caption = html.escape(item.get(name + "_caption", caption))
             images.append(f'<figure class="{name}"><figcaption>{caption}</figcaption><img alt="{caption}" src="data:image/png;base64,{data}"></figure>')
         # Allow different export resolutions and one pixel of aspect rounding.
         w, h = sizes[0]
@@ -93,3 +94,4 @@ if __name__=='__main__':
     cli.add_argument('--deck', type=Path, help='Also create a pending visual review for this PPTX')
     args=cli.parse_args()
     report(args.manifest, args.out, args.deck)
+

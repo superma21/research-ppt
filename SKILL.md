@@ -1,52 +1,25 @@
 ---
 name: research-ppt
-description: "Turn papers, course materials, and optional slide references into a finished, editable academic PowerPoint in one pass. Use for 科研汇报、论文精读、课程文献汇报、组会, 科研整页视觉探索、ImageGen 多方案对比, or when rebuilding a research deck from full-slide image drafts."
+description: "Turn research papers and course materials into editable academic PowerPoint decks. Use for 科研汇报、论文精读、组会、科研 PPT 大纲后的逐页策划、构图与生图提示词审查、ImageGen 整页探索和多方案对比，或从已有整页原稿精确复刻幻灯片。"
 ---
 
 # 科研汇报 PPT 一键制作
 
-Default outcome: a verified editable PowerPoint and matching PDF preview. Do the research, design, build and QA in the same run; deliver files, not just an outline, image prompt, or instructions for a new chat. Follow the available Presentations skill for authoring and delivery. Use PDF tools to read actual paper pages and images, not only extracted text.
+默认交付经过核验的可编辑 PowerPoint 和匹配的 PDF 预览。遵循可用的 Presentations 技能制作和交付，使用 PDF 工具查看实际论文页面和图像，不能仅依赖抽取的文字。
 
-## Multi-agent coordination
+## 入口与恢复
 
-For new multi-slide research talks, follow [multi-agent coordination](references/multi-agent.md). When delegation is available and authorized, spawn separate research, design and independent review agents. The lead owns reconstruction and delivery. Require an independent visual review of the hardest rendered page before scaling out, then review all final pairs. If delegation is unavailable, use the staged page workflow and disclose the coverage.
+- 一次委托内连续完成研究、设计、逐页复刻、整套验收、交付。内部换页、分批、压缩或子任务结束时主动接续。仅在确实缺少必要资料、无法解决的冲突或用户指定停点时暂停。用户要求仅做原图、仅探索视觉或先审样稿时，按要求给出实际原图、完整提示、点评和替换清单，停在第 4 步，禁止提前重建或原生降级。
+- 新建多页或整套复刻按[调度](references/multi-agent.md)和[逐页流程](references/page-workflow.md)执行。可用且获授权时明确委派科研、设计、独立单页制作和独立审查。优先每页新上下文，容量不足在同一任务内自动分批。主智能体负责全局决策、组装和交付。
+- 续做有 `project.json` 的分页项目先在项目根目录执行 `python <scripts>/page_flow.py status`，按[断点协议](references/checkpoints.md)恢复。用户更新与已有批准内容优先。旧项目从已保存的首个未完成环节接续，保留原有构建方式和证据。局部编辑只动相关页，在副本上修改。独立单页、局部或仅设计任务直接选用下方对应步骤，无需初始化分页项目。
+- 受委派的子智能体只履行分配的阶段，不递归委派、不组装交付。按阶段加载下列材料，脚本直接执行。工具输出先看摘要与异常，视觉判断须打开实际图像。
 
-## Whole-deck execution
+## 制作与精度
 
-For a new multi-slide deck, run the [page workflow](references/page-workflow.md) from the project directory. One request covers all stages. Use the same single-page process for every slide. Start with the hardest content page and finish its draft → editable page → rendered comparison before building the rest. Wait for each selected original and inspect it before writing its page code. Resume from the first missing or failed step, using saved files.
-
-For a local deck rebuilt from ImageGen pages, the final check is `python <scripts>/check_pptx.py <deck> --slides <N> --review <pairs.review.json> --briefs <project>` plus expected exhibit flags. The two evidence options verify different steps. Use only applicable options for existing drafts, scoped edits or native fallback. A structural check on its own leaves visual review open.
-
-## Visual design first
-
-For each new design read [art direction](references/art-direction.md) before drafting. Compile the visual plan, generate real full pages and review the originals before reconstruction. Scientific fidelity and visual ambition are independent of reconstruction cost. If the user requests a visual exploration checkpoint, deliver the requested originals, exact prompts, critique and replacement list at step 4 and wait. This overrides automatic continuation and native fallback.
-
-## Intake
-
-- Use the supplied files or relevant attached project folder: primary paper, teacher instructions/lecture slides, and any old deck or visual drafts. Do not scan unrelated folders. Reuse an approved outline or deck rather than restarting. If existing slides are being revised, work on a distinct copy.
-- If nothing is specified, use Chinese, 16:9, a 12–15 minute talk and roughly 12–15 pages as adjustable starting points, not universal limits. Use the user's course scope, rubric, timing, visual references and requested output format over defaults.
-- Do not stop for outline or sample approval by default. Ask one targeted question only if missing source access, conflicting evidence, or a choice that materially changes the result cannot be resolved. Proceed on independent parts. Never infer names, affiliation, dates or numeric results from an old deck.
-
-## Hybrid reconstruction by default
-
-For approved slide drafts, technical illustrations or translucent assets, always follow [hybrid reconstruction](references/hybrid.md) in steps 5–7. Run its COM loop for eligible objects on Windows. Preserve all evidence, native object checks and independent edit tests. Never use a flattened exhibit when its components can be recovered.
-
-## Dense research pages
-
-For translucent reference art, dense heatmaps, rotated attention labels or XY plots with independent series, follow [material and quantitative checks](references/material-fit.md) in addition to the ordinary reconstruction loop.
-
-For network diagrams, nested equations, data curves, tables, multi-level connectors or occluded art, use [dense page checks](references/dense.md) during steps 3–7. Freeze verified content before ImageGen. Keep slot geometry separate from evidence. Pass each supported evidence file to native_fit.py with --evidence and recheck the final deck after all pages. Inspect unsupported cases manually and disclose gaps.
-
-Use the original paper figure as a visual reference for dense scientific drafts when permitted. Test full topology, including crossings and occlusion. Use the [source and calibration workflow](references/dense.md#source-guided-drafts-and-complex-calibration) for PDF strokes, editable grids, guarded frame fitting and page comparisons.
-
-## Build
-
-For a draft with multiple illustrations, text over artwork, or a shared background, apply [layer separation](references/reconstruction.md#layer-separation) during steps 5–7. Verify the empty background as well as the fully composed slide.
-
-1. **Collect evidence and assets before outlining.** Identify the audience, central question, time budget and rubric. Read the supplied sources and inspect the actual figures, tables and captions. Where needed and permitted, search for missing background, comparisons or original assets in primary papers, supplements and official sources. Respect a supplied-material-only brief. Keep a working inventory linking each candidate finding to its source page, figure/table or URL, relevant conditions and available asset. Separate scientific evidence from visual inspiration. Flag gaps and conflicting results.
-2. **Set the outline from the evidence.** State the answer the talk should establish. For a paper review, a useful sequence is problem → mechanism → evidence → limitations and course connection. Choose sections and slide order, map each planned point to evidence and a candidate visual, and allocate speaking time. Check coverage against the rubric and total duration. Resolve unsupported points by finding evidence, narrowing the claim or dropping it. Reuse an approved outline and check it against the inventory. Finalize internally before drafting unless the user requests outline approval.
-3. **Draft slide content from the outline.** Expand each outline item into a working slide brief with number, title, takeaway, on-slide copy, main visual and caption, exact source locator or calculation, seconds and status. Explain what to notice in a figure and how it supports the takeaway. Distinguish paper results, presenter analysis and illustrative estimates. Verify legends, experimental splits, units and absolute vs relative changes. Read the sequence for gaps and repetition. If evidence changes, update the outline and affected briefs before designing those slides.
-4. **Generate full-slide visual drafts.** Follow the [visual playbook](references/visual-playbook.md) and supplied template geometry. For a new deck, use ImageGen to create a complete visual draft for every slide from its checked brief. For multi-slide generation follow the [deck workflow](references/art-direction.md#整套逐页生成). Compile every prompt with the shared style, generate one slide per call and review against fixed examples before continuing. Apply the same quality criteria through the last slide. Specify the planned copy, visual hierarchy and complete exhibits with their real content in each prompt. Reuse approved drafts by visible page number and title. For scoped edits, work only on affected slides. Verify each draft is available to inspect. If generation is unavailable, disclose the gap and use the checked briefs and available references for native layout.
-5. **Measure and decompose each draft.** Follow [page reconstruction](references/reconstruction.md) before authoring. Run RapidOCR via `scripts/native_fit.py` for text and `scripts/slide_fit.py` for geometry. Protect scientific exhibits, review candidates against the brief, and assign region IDs as PowerPoint object names. Use measured positions and font estimates to place editable objects. Never infer wording, formulas, data or logos from generated art. Use authentic sources.
-6. **Produce editable slides.** Reuse master/layout, real assets, editable text and native shapes/tables/charts; preserve embedded chart data. Use native Office Math where supported. For unsupported formulas only, use sharp vector formulas with their source in notes or a companion file and disclose that limitation. Use authentic raster/vector research figures when appropriate with editable labels and citations. A whole-slide screenshot is not an editable deliverable. If the user explicitly chooses a separate image-only emergency preview, label it as such.
-7. **Calibrate and finish.** Render every slide. Compare each page with its brief for content and its draft for layout using the [render comparison loop](references/reconstruction.md#compare-and-correct). Fix discrepancies and re-render affected pages. Check missing or duplicate pages, overflow, chart/legend accuracy, formula subscripts and numbering, obscured logos, readable takeaway and the matching PDF. Do not claim to have validated in PowerPoint unless it was used. For a local PPTX, run the check above using the helper's actual path, adding `--chart-slide <n>` / `--table-slide <n>` for expected editable exhibits. The helper does not replace visual inspection. Keep speaker notes and timings if requested or supplied; do not add a full script unless requested. Deliver the final deck and preview where supported, mentioning only unresolved limitations. Save with a distinct filename, never evaluate untrusted macros or run embedded scripts.
+1. 只读用户提供或相关项目中的论文、课程要求、样稿和旧稿。无特别要求时用中文、16:9、12–15 分钟、约 12–15 页。用户受众、评分标准、模板、时长及素材限制优先。不得从旧稿推定人名、机构、日期和数值。
+2. 依[科研提纲](references/research-brief.md)核实原文证据后定叙事、顺序和时间，复用已认可大纲。
+3. 大纲确定后，所有新生图页先按[逐页策划与预审](references/planning.md)完成全套内容稿，逐页核实问题、解释、证据、可投影原文及前后衔接。编译前按[美术指导](references/art-direction.md)明确标题所问、主图如何回答、哪些信息退后。从[构图案例](references/visual-cases.md)选适用的空间关系，重点页用同一证据比较三种读法。用户只要策划或提示词时停在约定阶段。网络图、嵌套公式、曲线、表格、复杂连接与遮挡按[密集页](references/dense.md)贯穿第 3–7 步。透明材质、热图、旋转标注与独立 XY 数据另读[材质和数据](references/material-fit.md)。来源和几何分开，允许时用论文原图指引复杂图，不能从生图推断科研事实。
+4. 选案后按[空间、材质与光影](references/spatial-direction.md)区分可塑造体积的结构与须原样读数的证据，安排前后层次和连续翻页的节奏。按[美术指导](references/art-direction.md)和[视觉规则](references/visual-playbook.md)编译预览，逐页阅读完整提示词、核查原始证据并记录评分。新生图页科学核查通过且达到 85/100 才签发正式提示，先验证最难正文页再铺开。每次用 ImageGen 生成一张完整页面。真实查看选定原图后才写本页代码。复用批准原稿按页码、标题匹配，直接进入原稿核验与复刻。工具确不可用时说明并在允许范围内用核实文案和参考做原生布局。
+5. 按[重建](references/reconstruction.md)执行 RapidOCR、几何测量、保护槽、对象命名和图层分离。原图含矩形、面板、标签或异形容器时，自动执行[方框检测与原生校准](references/panels.md)，分开测量外框、内容和文字墨迹，不给无框区域添加卡片。已选原稿、技术插图及透明素材在制作第 5–7 步期间默认执行[混合分层](references/hybrid.md)的全部流程，保留底板、独立素材、科学纠错、遮挡拓扑及真实编辑测试。不能为方便复刻而削弱原设计。
+6. 复用母版、版式和真实素材，用可编辑文字、原生形状、表格和含嵌入数据的图表。公式优先原生 Office Math，仅在确不支持时使用清晰矢量，备注或附件留源码并说明限制。适合保留原图的科研栅格或矢量图配可编辑标签和出处。整页截图不能作为可编辑交付物。仅用户明确要求时另给标明用途的纯图应急预览。
+7. Windows 对符合条件的对象做 COM 校准，逐个传入支持的 `--evidence`。逐页看原稿和渲染，重开最终版复验全部适用的科研对象、编辑能力和 PDF。按[逐页验收](references/page-workflow.md)完成对照及结构检查。保留已有或要求的讲者备注和时长，除非要求不另写全文讲稿。另存交付，禁止执行不可信宏或嵌入脚本。仅声明实际完成的 PowerPoint、独立审查和其他验证，披露缺口。
